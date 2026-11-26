@@ -1,0 +1,807 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forja de Reinos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Barlow+Condensed:ital,wght@0,600;0,700;1,600;1,700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --void:#07060b; --navy:#14122b; --ink:#1b1838; --ink-lift:#262250; --edge:#4a4679;
+  --lav:#c9c6e3; --lav-deep:#8e8bc2; --paper:#f4f0e6; --mute:#9d99c4;
+  --yellow:#f5c243; --yellow-deep:#9c7412; --cyan:#38e0d8; --crimson:#ff5a6e; --ok:#4fd97a;
+  --on-yellow:#14122b;
+  --display:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --cond:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif;
+  --body:"Barlow","Segoe UI",Roboto,Helvetica,sans-serif;
+  --skew:-8deg;
+}
+*{box-sizing:border-box}
+html,body{background:var(--void)}
+body{color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.5;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:
+    linear-gradient(115deg,transparent 0 58%,rgba(201,198,227,.05) 58% 70%,transparent 70%),
+    radial-gradient(1200px 600px at 85% -10%,rgba(245,194,67,.10),transparent 60%),
+    var(--void);
+  background-attachment:fixed;}
+a{color:var(--cyan)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:20px 120px}
+
+/* ---------- header ---------- */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;padding-block:18px 26px;border-bottom:1px solid var(--edge)}
+.brand .kicker{font-family:var(--cond);font-weight:700;font-style:italic;letter-spacing:.14em;text-transform:uppercase;color:var(--on-yellow);background:var(--yellow);display:inline-block;padding:3px 14px;clip-path:polygon(6% 0,100% 0,94% 100%,0 100%);font-size:14px}
+.brand h1{font-family:var(--display);font-weight:900;font-size:clamp(46px,9vw,92px);line-height:.9;margin:10px 0 0;letter-spacing:.01em;text-transform:uppercase;transform:skewX(var(--skew));
+  text-shadow:3px 0 0 rgba(56,224,216,.55),-3px 0 0 rgba(237,51,158,.45),6px 6px 0 var(--navy)}
+.brand p{max-width:62ch;color:var(--lav);margin:14px 0 0}
+.progress{min-width:260px;flex:0 1 320px}
+.progress .lbl{display:flex;justify-content:space-between;font-family:var(--cond);font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.08em;font-size:15px;color:var(--lav)}
+.progress .lbl b{color:var(--yellow);font-size:22px;font-variant-numeric:tabular-nums}
+.bar{height:14px;background:var(--ink);margin-top:6px;clip-path:polygon(2% 0,100% 0,98% 100%,0 100%);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--yellow-deep),var(--yellow));transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.segs{display:flex;gap:4px;margin-top:6px}
+.segs span{flex:1;height:5px;background:var(--ink-lift);transform:skewX(var(--skew))}
+.segs span.done{background:var(--cyan)}
+
+/* ---------- layout ---------- */
+.layout{display:grid;grid-template-columns:250px 1fr;gap:28px;margin-top:26px;align-items:start}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);display:flex;flex-direction:column;gap:6px}
+nav.toc a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--lav);font-family:var(--cond);font-weight:600;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:16px;padding:8px 14px;background:var(--navy);clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);transition:background .15s,color .15s,transform .15s}
+nav.toc a:hover{color:var(--paper);transform:translateX(3px)}
+nav.toc a.on{background:var(--paper);color:var(--on-yellow)}
+nav.toc a .n{font-family:var(--display);font-size:18px;min-width:22px;color:var(--mute)}
+nav.toc a.on .n{color:var(--yellow-deep)}
+nav.toc a .st{margin-left:auto;font-size:12px;font-style:normal;font-weight:700;padding:1px 7px;background:var(--ink-lift);color:var(--mute)}
+nav.toc a .st.done{background:var(--cyan);color:var(--on-yellow)}
+nav.toc a .st.part{background:var(--yellow-deep);color:var(--paper)}
+
+/* ---------- sections ---------- */
+section.sec{scroll-margin-top:20px;margin-bottom:34px}
+.sec-head{position:relative;padding:18px 22px 16px;background:var(--navy);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);border-left:4px solid var(--yellow)}
+.sec-head .num{font-family:var(--display);font-weight:900;color:var(--yellow);font-size:18px;letter-spacing:.1em}
+.sec-head h2{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(30px,5vw,44px);line-height:1;margin:2px 0 6px;transform:skewX(var(--skew));transform-origin:left}
+.sec-head p{margin:0;color:var(--lav);max-width:70ch}
+.sec-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 20px;padding:22px;background:linear-gradient(180deg,rgba(27,24,56,.85),rgba(20,18,43,.6));border:1px solid rgba(74,70,121,.5);border-top:0}
+.full{grid-column:1/-1}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.field>.lab{font-family:var(--cond);font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:15px;color:var(--paper);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.req{color:var(--yellow);font-style:normal}
+.hint{font-size:13.5px;color:var(--mute);line-height:1.4}
+input[type=text],textarea,select{width:100%;background:var(--void);color:var(--paper);border:1px solid var(--edge);border-radius:0;padding:10px 12px;font:inherit;font-size:15px;transition:border-color .15s,box-shadow .15s}
+textarea{min-height:96px;resize:vertical}
+input::placeholder,textarea::placeholder{color:#6f6b97}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--yellow);box-shadow:4px 4px 0 var(--yellow-deep)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--yellow) 50%),linear-gradient(135deg,var(--yellow) 50%,transparent 50%);background-position:calc(100% - 18px) 55%,calc(100% - 12px) 55%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--cond);font-weight:600;font-size:15px;letter-spacing:.03em;padding:6px 14px;background:var(--ink);color:var(--lav);border:1px solid var(--edge);cursor:pointer;transform:skewX(var(--skew));user-select:none}
+.chip span{display:inline-block;transform:skewX(8deg)}
+.chip[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}
+.chip:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+.dots{display:flex;gap:6px;align-items:center}
+.dots button{width:30px;height:16px;border:0;background:var(--ink-lift);cursor:pointer;transform:skewX(var(--skew));padding:0}
+.dots button.on{background:var(--cyan)}
+.dots button:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+.dots .v{margin-left:8px;font-family:var(--cond);font-weight:700;font-size:14px;color:var(--mute);min-width:9ch}
+.budget{font-family:var(--cond);font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:14px;color:var(--mute)}
+.budget.over{color:var(--crimson)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 22px}
+.statrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.statrow .sl{font-family:var(--cond);font-weight:600;font-size:15px;color:var(--lav)}
+
+.colors{display:flex;flex-wrap:wrap;gap:14px}
+.color{display:flex;align-items:center;gap:10px;background:var(--void);border:1px solid var(--edge);padding:6px 12px 6px 6px}
+.color input[type=color]{width:44px;height:36px;border:0;padding:0;background:none;cursor:pointer}
+.color .cl{font-family:var(--cond);font-weight:600;font-size:14px;color:var(--lav);line-height:1.2}
+.color .cl b{display:block;color:var(--paper);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+
+/* photos */
+.drop{border:2px dashed var(--edge);background:rgba(7,6,11,.6);padding:16px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--yellow);background:rgba(245,194,67,.07)}
+.drop .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.drop .ico{width:38px;height:38px;flex:none;background:var(--lav);clip-path:polygon(0 18%,30% 18%,38% 6%,62% 6%,70% 18%,100% 18%,100% 94%,0 94%);position:relative}
+.drop .ico:after{content:"";position:absolute;left:32%;top:36%;width:36%;height:44%;border-radius:50%;background:var(--navy)}
+.drop .txt{font-size:14px;color:var(--mute);flex:1;min-width:180px}
+.drop .txt b{color:var(--paper);font-family:var(--cond);font-style:italic;font-size:16px;letter-spacing:.04em;text-transform:uppercase;display:block}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.thumb{position:relative;background:var(--void);border:1px solid var(--edge);display:flex;flex-direction:column}
+.thumb img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;background:repeating-conic-gradient(#221f44 0 25%,#1a1736 0 50%) 0 0/16px 16px}
+.thumb input{border:0;border-top:1px solid var(--edge);font-size:13px;padding:6px 8px}
+.thumb .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;background:var(--void);color:var(--paper);font-weight:700;cursor:pointer;font-size:15px;line-height:1}
+.thumb .x:hover{background:var(--crimson)}
+
+/* repeat groups */
+.rep{display:flex;flex-direction:column;gap:18px}
+.card{border:1px solid var(--edge);background:rgba(7,6,11,.55);position:relative}
+.card-h{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--ink-lift);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.card-h .tag{font-family:var(--display);font-weight:900;font-size:22px;color:var(--yellow);transform:skewX(var(--skew))}
+.card-h .nm{font-family:var(--cond);font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:17px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;padding:16px}
+
+/* buttons */
+.btn{--bg:var(--ink-lift);--fg:var(--paper);display:inline-flex;align-items:center;gap:10px;border:0;cursor:pointer;background:var(--bg);color:var(--fg);font-family:var(--cond);font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:16px;padding:10px 22px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);transition:transform .12s,filter .12s;box-shadow:none}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.btn.primary{--bg:var(--yellow);--fg:var(--on-yellow)}
+.btn.white{--bg:var(--paper);--fg:var(--on-yellow)}
+.btn.ghost{--bg:transparent;--fg:var(--lav);border:1px solid var(--edge);clip-path:none}
+.btn.small{font-size:14px;padding:6px 14px}
+.btn.danger{--bg:transparent;--fg:var(--crimson)}
+
+/* dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,rgba(7,6,11,0),rgba(7,6,11,.92) 30%);}
+.dock .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.dock .status{margin-right:auto;font-family:var(--cond);font-weight:600;font-size:15px;color:var(--mute);display:flex;align-items:center;gap:8px}
+.dock .status i{width:9px;height:9px;background:var(--ok);display:inline-block;transform:skewX(var(--skew))}
+.dock .status.warn i{background:var(--yellow)}
+.keycap{font-family:var(--cond);font-weight:700;font-size:12px;padding:1px 6px;background:var(--paper);color:var(--on-yellow)}
+
+.intro{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
+.step{background:var(--navy);padding:14px 16px;border-top:3px solid var(--cyan)}
+.step b{font-family:var(--display);font-weight:900;font-size:26px;color:var(--cyan);display:block;line-height:1}
+.step strong{font-family:var(--cond);font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:17px;display:block;margin:6px 0 2px}
+.step span{color:var(--lav);font-size:14px}
+
+.toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translate(-50%,-140%);z-index:40;background:var(--paper);color:var(--on-yellow);font-family:var(--cond);font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.05em;padding:10px 22px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transition:transform .3s cubic-bezier(.2,.9,.3,1.2);max-width:calc(100vw - 32px)}
+.toast.show{transform:translate(-50%,0)}
+.toast.err{background:var(--crimson);color:var(--paper)}
+
+.inbox{margin-top:26px}
+.inbox .sec-head{border-left-color:var(--cyan)}
+.inrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;background:rgba(7,6,11,.55);border:1px solid var(--edge)}
+.inrow .who{flex:1;min-width:200px}
+.inrow .who b{display:block;font-family:var(--cond);font-weight:700;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:18px}
+.inrow .who span{font-size:14px;color:var(--mute)}
+.btn[disabled]{opacity:.55;cursor:progress;transform:none}
+.btn[hidden]{display:none}
+
+.confirm{border:1px solid var(--crimson);padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(255,90,110,.08)}
+.confirm span{flex:1;min-width:200px;font-size:14px}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  nav.toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;flex-direction:row;overflow-x:auto;background:var(--void);padding-block:8px;margin-inline:-16px;padding-inline:16px;scrollbar-width:none}
+  nav.toc a{flex:none;font-size:14px;padding:6px 12px}
+  nav.toc a .st{display:none}
+  .intro{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .sec-body,.card-b{grid-template-columns:1fr;padding:14px}
+  .dock .status{width:100%}
+  .btn{font-size:14px;padding:9px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head><body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <span class="kicker">Tiny Gods · Ficha de reino</span>
+      <h1>Forja de Reinos</h1>
+      <p>Crea un reino nuevo para Tiny Gods: su líder, sus tres héroes con sus formas, sus tropas, sus dioses, su Corona y su música. Cuanto más detalle y más fotos de referencia, más fiel queda. Los campos con <span class="req">★</span> son los mínimos para empezar a dibujarlo.</p>
+    </div>
+    <div class="progress" aria-live="polite">
+      <div class="lbl"><span>Forjado</span><b id="pct">0%</b></div>
+      <div class="bar"><i id="barfill"></i></div>
+      <div class="segs" id="segs"></div>
+    </div>
+  </header>
+
+  <div class="intro">
+    <div class="step"><b>1</b><strong>Rellena a tu ritmo</strong><span>Todo se guarda solo en este navegador. Puedes cerrar y volver.</span></div>
+    <div class="step"><b>2</b><strong>Sube fotos</strong><span>Dibujos, capturas, personas, lugares, cosplay, lo que sirva de referencia. Cada foto con una nota corta.</span></div>
+    <div class="step"><b>3</b><strong>Envía</strong><span id="step3">"Enviar a Felipe" le manda la ficha con tus fotos directamente. Si no te deja, "Descargar ficha" y mándasela por WhatsApp.</span></div>
+  </div>
+
+  <section class="sec inbox" id="inbox" hidden>
+    <div class="sec-head"><div class="num">SOLO TÚ VES ESTO</div><h2>Fichas recibidas</h2><p>Las que tus amigos han enviado. Se actualiza sola.</p></div>
+    <div class="sec-body"><div class="full rep" id="inboxList"><p class="hint">Cargando…</p></div></div>
+  </section>
+
+  <div class="layout">
+    <nav class="toc" id="toc" aria-label="Secciones"></nav>
+    <main id="form"></main>
+  </div>
+</div>
+
+<div class="dock">
+  <div class="in">
+    <div class="status" id="status"><i></i><span>Borrador guardado en este navegador</span></div>
+    <label class="btn ghost small" for="importFile" tabindex="0" id="importLbl">Abrir ficha guardada</label>
+    <input type="file" id="importFile" accept=".html,.json,text/html,application/json" hidden>
+    <button class="btn white" id="dlJson" type="button">Descargar datos (.json)</button>
+    <button class="btn" id="dlHtml" type="button">Descargar ficha</button>
+    <button class="btn primary" id="send" type="button">Enviar a Felipe</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+"use strict";
+/* ============================================================
+   Schema. Every placeholder shows how Takapuna would answer,
+   so the form explains itself.
+   ============================================================ */
+const ROLES = ["Primera línea (aguanta golpes)","A distancia (arqueros, tiradores)","Lanzador / mago","Apoyo (cura, protege, mejora)","Hostigador (rápido, flanquea)","Carga (caballería, bestias)","Monstruo / gigante"];
+const TERRAINS = ["Praderas","Bosques","Colinas","Montañas","Pantanos","Nieve","Costa y mar","Ríos"];
+const KINGDOMS = ["Falconia","Takapuna","Darkonos","Inkapunna","Elytria","Cendrath"];
+const ROWS = ["Fila de adelante","Fila del medio","Fila de atrás","Donde haga falta"];
+const TRAITS = ["Mejora una habilidad que ya tiene","Gana una habilidad pasiva nueva","Cambia su ataque (más alcance, más disparos, daño en área)","Cambia su papel (protege, provoca, salta, se esconde)"];
+const STATS = [["vida","Vida"],["dano","Daño"],["armadura","Armadura"],["velocidad","Velocidad"],["alcance","Alcance"]];
+const STAT_WORDS = ["","Muy bajo","Bajo","Medio","Alto","Muy alto"];
+
+const S = [
+ { id:"identidad", title:"Identidad", intro:"Quiénes son en una frase, cómo se sienten al jugarlos y de dónde vienen.", fields:[
+   {k:"creador", t:"text", l:"Tu nombre", req:1, ph:"Quién crea este reino"},
+   {k:"nombre", t:"text", l:"Nombre del reino", req:1, ph:"Ej.: Takapuna"},
+   {k:"lema", t:"text", l:"Lema en pocas palabras", req:1, ph:"Ej.: «Un camino, no un montón»", h:"Sale debajo del nombre en la pantalla de elegir reino."},
+   {k:"gentilicio", t:"text", l:"Cómo se llama su gente", ph:"Ej.: takapuneños"},
+   {k:"resumen", t:"area", l:"Resumen del reino", req:1, full:1, ph:"Ej.: Un reino costero de piedra blanca, sal y esmeralda. Empiezan pequeños, ganan el favor de sus dioses y terminan despertando a un titán de chatarra.", h:"3 o 4 frases. Qué son, qué quieren, qué los hace únicos."},
+   {k:"inspiracion", t:"area", l:"Inspiraciones reales", full:1, ph:"Ej.: pueblos marineros nórdicos, salinas del Mediterráneo, un poco de Zelda", h:"Culturas, épocas, películas, juegos, series, lugares."},
+   {k:"estilo", t:"chips", l:"Cómo se juegan", full:1, req:1, opts:["Militar","Económico","Expansión rápida","Defensivo","Diplomático","Fe y dioses","Héroes fuertes","Muchas unidades baratas","Pocas unidades de élite","Sacrificio / riesgo","Trampas y trucos","Naval"], h:"Elige 2 o 3 como máximo."},
+   {k:"terreno", t:"chips", l:"Terreno de origen", full:1, req:1, opts:TERRAINS, h:"Dónde se sienten en casa. Decide dónde empiezan en el mapa."},
+   {k:"capital", t:"text", l:"Nombre de la capital", req:1, ph:"Ej.: Aguja Blanca"},
+   {k:"ciudades", t:"area", l:"Nombres de ciudades (12 a 16)", ph:"Ej.: Salmuera\nPuerto Verde\nFaro de Iria", h:"Una por línea. El juego los usa al fundar ciudades."},
+   {k:"fotos", t:"photos", l:"Fotos de referencia generales", full:1, h:"El ambiente del reino: paisajes, moodboards, lo que sea."}
+ ]},
+ { id:"lider", title:"Líder", intro:"Quien habla por tu reino en la diplomacia y en el Consejo Mundial. La IA negocia con su personalidad.", fields:[
+   {k:"nombre", t:"text", l:"Nombre", req:1, ph:"Ej.: Riserio"},
+   {k:"titulo", t:"text", l:"Título", req:1, ph:"Ej.: Konungur del Takapuna"},
+   {k:"basado", t:"text", l:"¿Basado en alguien?", ph:"Ej.: yo mismo, mi primo, un personaje...", h:"Si es una persona real, sube fotos suyas más abajo."},
+   {k:"edad", t:"text", l:"Edad y complexión", ph:"Ej.: unos 35, fornido, bigote grande"},
+   {k:"apariencia", t:"area", l:"Apariencia", req:1, full:1, ph:"Ej.: Capa verde con borde dorado, corona de oro, espada esmeralda, botas de viajero.", h:"Ropa, colores, arma, detalles que no pueden faltar."},
+   {k:"personalidad", t:"chips", l:"Personalidad", full:1, req:1, opts:["Honorable","Astuto","Agresivo","Calmado","Orgulloso","Bromista","Frío","Protector","Ambicioso","Generoso","Paranoico","Carismático"], h:"Elige 2 o 3."},
+   {k:"legusta", t:"area", l:"Qué le gusta de otros reinos", req:1, ph:"Ej.: Que mantengan la paz con él mucho tiempo.", h:"Hace que la IA te quiera."},
+   {k:"odia", t:"area", l:"Qué odia", req:1, ph:"Ej.: Ejércitos extranjeros dentro de sus fronteras.", h:"Hace que la IA se enfade."},
+   {k:"saludo", t:"text", l:"Frase al conocerte", ph:"Ej.: «El camino es largo. Caminémoslo juntos... por ahora.»"},
+   {k:"guerra", t:"text", l:"Frase al declarar la guerra", ph:"Ej.: «La corona no olvida.»"},
+   {k:"derrota", t:"text", l:"Frase al ser derrotado", ph:"Ej.: «El heredero volverá a subir las escaleras.»"},
+   {k:"rasgo", t:"area", l:"Bono del reino", ph:"Ej.: la infantería tiene +2 de armadura y los distritos dan +2 de producción.", h:"Una ventaja pasiva sencilla para todo el reino."},
+   {k:"consejero", t:"area", l:"Consejero", ph:"Ej.: Raquel, la guía de Riserio, que te explica qué hacer en cada turno", h:"El personaje que te da consejos durante la partida. Puede ser un héroe o alguien nuevo."},
+   {k:"fotos", t:"photos", l:"Fotos del líder", full:1, req:1, h:"Cara, cuerpo entero, poses, ropa. Mínimo una foto de la cara si es alguien real."}
+ ]},
+ { id:"heroes", title:"Héroes", intro:"Cada reino tiene 3 héroes; el primero es con el que empiezas. Suben del nivel 1 al 9, ganan una habilidad nueva en cada nivel del 1 al 5 y cambian de forma dos veces, en el nivel 4 y en el 7, con dibujo nuevo. En batalla usan sus habilidades solos.", rep:{min:3,max:4,label:"Héroe", nameKey:"nombre", fields:[
+   {k:"nombre", t:"text", l:"Nombre", req:1, ph:"Ej.: Riserio"},
+   {k:"titulo", t:"text", l:"Título o apodo", ph:"Ej.: el Caminante"},
+   {k:"rol", t:"select", l:"Rol en combate", req:1, opts:ROLES},
+   {k:"fila", t:"select", l:"Dónde se para en la grilla 3×3", opts:ROWS, h:"Adelante aguanta, atrás dispara o cura."},
+   {k:"arma", t:"text", l:"Arma o herramienta", req:1, ph:"Ej.: espada esmeralda y escudo redondo"},
+   {k:"apariencia", t:"area", l:"Apariencia", req:1, full:1, ph:"Ej.: Joven, capa verde gastada, sin corona todavía, botas de viajero."},
+   {k:"historia", t:"area", l:"Historia y personalidad", full:1, ph:"Ej.: Un caminante que encontró una corona en la playa. Todavía no sabe si la merece."},
+   {k:"h1", t:"text", l:"Habilidad 1 · nivel 1 (pasiva)", req:1, full:1, ph:"Ej.: Guardián del Camino: los aliados de su fila tienen +15% de armadura", h:"Las habilidades se arman con cosas que el juego ya sabe hacer: curar, proteger, aturdir, invocar, quemar, asustar, provocar, saltar, esconderse, revivir. Si inventas algo raro, lo adaptamos."},
+   {k:"h2", t:"text", l:"Habilidad 2 · nivel 2", full:1, ph:"Ej.: Corte Esmeralda: cada 8 s golpea a todos los enemigos de enfrente"},
+   {k:"h3", t:"text", l:"Habilidad 3 · nivel 3", full:1, ph:"Ej.: Juramento: cuando un aliado baja del 30% de vida, lo protege con un escudo"},
+   {k:"h4", t:"text", l:"Habilidad 4 · nivel 4", full:1, ph:"Ej.: Línea de Sal: al empezar la batalla, la fila de adelante no puede ser empujada"},
+   {k:"h5", t:"text", l:"Habilidad 5 · nivel 5, la definitiva", req:1, full:1, ph:"Ej.: La Corona Desciende: golpe dorado en área que aturde", h:"La más espectacular. Se lanza una vez por batalla."},
+   {k:"f1", t:"area", l:"Forma 1 (niveles 1 a 3): nombre y aspecto", req:1, full:1, ph:"Ej.: Riserio Hoplita: escudo redondo, capa corta, sin corona"},
+   {k:"f2", t:"area", l:"Forma 2 (nivel 4): nombre y aspecto", full:1, ph:"Ej.: Riserio Veterano: armadura completa, capa con borde dorado"},
+   {k:"f2t", t:"select", l:"Qué gana en la forma 2", opts:TRAITS, h:"Cada forma nueva gana una sola cosa y se queda con lo anterior."},
+   {k:"f2q", t:"text", l:"Explícalo en una frase", ph:"Ej.: Guardián del Camino además da +12% de ataque a su fila"},
+   {k:"f3", t:"area", l:"Forma 3 (nivel 7): nombre y aspecto", full:1, ph:"Ej.: Riserio Caballero: montado, con la corona puesta"},
+   {k:"f3t", t:"select", l:"Qué gana en la forma 3", opts:TRAITS},
+   {k:"f3q", t:"text", l:"Explícalo en una frase", ph:"Ej.: Juramento se puede usar 3 veces por batalla"},
+   {k:"objeto", t:"text", l:"Objeto propio", full:1, ph:"Ej.: la Espada Esmeralda: +10% de daño y cura un poco al matar", h:"Un objeto que solo este héroe puede llevar."},
+   {k:"rasgo", t:"text", l:"Bono en el mapa", full:1, ph:"Ej.: las ciudades a 3 casillas ganan +2 de influencia"},
+   {k:"vinculo", t:"text", l:"Amigo o rival entre los héroes", full:1, ph:"Ej.: rival de Yuan Cruz: los dos pelean mejor cuando se cruzan", h:"Puede ser un héroe de otro reino."},
+   {k:"fotos", t:"photos", l:"Fotos del héroe", full:1, req:1, h:"Cara, cuerpo, poses de ataque, arma. Si tienes ideas para cada forma, súbelas con una nota."}
+ ]}},
+ { id:"unidades", title:"Tropas únicas", intro:"Las tropas que solo tu reino tiene. En batalla cada unidad es un escuadrón de soldaditos que ocupa una casilla de la grilla 3×3. Describe las que más te importan; el resto lo completamos nosotros.", rep:{min:3,max:6,label:"Unidad", nameKey:"nombre", fields:[
+   {k:"nombre", t:"text", l:"Nombre", req:1, ph:"Ej.: Guardia de la Sal"},
+   {k:"rol", t:"select", l:"Rol", req:1, opts:ROLES},
+   {k:"soldados", t:"select", l:"Tamaño del escuadrón", opts:["1 (campeón o monstruo)","2 o 3 (élite)","4 o 5 (normal)","6 o más (enjambre)"]},
+   {k:"fila", t:"select", l:"Dónde se para en la grilla", opts:ROWS},
+   {k:"arma", t:"text", l:"Arma", req:1, ph:"Ej.: lanza y escudo redondo"},
+   {k:"apariencia", t:"area", l:"Apariencia", req:1, full:1, ph:"Ej.: Tabardo blanco y esmeralda sobre cuero, escudo de madera con cresta verde."},
+   {k:"especial", t:"area", l:"Qué la hace especial", req:1, full:1, ph:"Ej.: Aguantar la Línea: +1 de armadura mientras no se mueve.", h:"Una regla que se note en batalla."},
+   {k:"stats", t:"stats", l:"Estadísticas", full:1, budget:15, h:"Reparte 15 puntos (de 1 a 5 cada una). Si algo es muy alto, otra cosa tiene que ser baja."},
+   {k:"fuerte", t:"text", l:"Fuerte contra", ph:"Ej.: unidades baratas que atacan de frente"},
+   {k:"debil", t:"text", l:"Débil contra", ph:"Ej.: arqueros y magos"},
+   {k:"mejora", t:"text", l:"¿Tiene una versión mejor?", full:1, ph:"Ej.: dos Guardias de la Sal veteranos se fusionan en la Vieja Guardia"},
+   {k:"fotos", t:"photos", l:"Fotos de la unidad", full:1, req:1}
+ ]}},
+ { id:"ejercito", title:"Ejército básico", intro:"Las tropas comunes que reclutas desde el principio. Solo nombre y aspecto; los números los ajustamos nosotros.", fields:[
+   {k:"infanteria", t:"area", l:"Infantería básica", req:1, ph:"Ej.: Reclutas de la Sal, lanzas cortas y ropa sencilla"},
+   {k:"distancia", t:"area", l:"Tropa a distancia", req:1, ph:"Ej.: Ingenieros con cañones de sal"},
+   {k:"apoyo", t:"area", l:"Tropa de apoyo", ph:"Ej.: Abanderados de la Aguja Blanca, dan más ataque"},
+   {k:"rapida", t:"area", l:"Tropa rápida", ph:"Ej.: un robot ayudante que corre y repara"},
+   {k:"colono", t:"area", l:"Pioneros (fundan ciudades)", req:1, ph:"Ej.: caminantes con un carrito de sal"},
+   {k:"milicia", t:"area", l:"Milicia (defiende ciudades atacadas)", ph:"Ej.: pescadores con arpones"},
+   {k:"barcos", t:"area", l:"Barcos", ph:"Ej.: botes de vela verde con un cañón de sal en la proa", h:"Para las batallas en el mar."},
+   {k:"montura", t:"area", l:"Monturas, bestias o máquinas", ph:"Ej.: mulas mecánicas de chatarra"},
+   {k:"fotos", t:"photos", l:"Fotos de referencia del ejército", full:1}
+ ]},
+ { id:"mecanica", title:"Mecánica única", intro:"La regla que hace que tu reino se juegue distinto. Falconia toma cautivos y junta sangre, Cendrath junta las almas de los caídos, Inkapunna hace crecer un Árbol de Mil Años, Darkonos paga tributo a los espíritus y Elytria sigue su Camino del Poder.", fields:[
+   {k:"nombre", t:"text", l:"Nombre de la mecánica", req:1, ph:"Ej.: Almas Malditas"},
+   {k:"como", t:"area", l:"Cómo funciona", req:1, full:1, ph:"Ej.: Cada enemigo que muere en una batalla contra ti deja un alma. Con almas levantas muertos y mejoras a tus héroes.", h:"Explícalo como a un amigo. No hace falta que esté equilibrado."},
+   {k:"recurso", t:"text", l:"¿Tiene un recurso propio?", ph:"Ej.: Almas, se ven arriba en la pantalla"},
+   {k:"gana", t:"area", l:"Cómo se consigue", ph:"Ej.: ganando batallas y sacrificando cautivos"},
+   {k:"gasta", t:"area", l:"En qué se gasta", ph:"Ej.: revivir una unidad caída, o acelerar la Corona"},
+   {k:"riesgo", t:"area", l:"Su punto débil", full:1, ph:"Ej.: si pierdes batallas, los caídos se llevan tus almas.", h:"Todo reino fuerte necesita algo que el rival pueda castigar."}
+ ]},
+ { id:"corona", title:"La Corona", intro:"Cada reino tiene una Corona: un gran proyecto que gana la partida si nadie lo frena a tiempo. Casi siempre es un medidor que se llena, un lugar en tu reino, un héroe que toma su forma de Corona y una cuenta atrás de 10 turnos que los rivales tienen que cortar.", fields:[
+   {k:"nombre", t:"text", l:"Nombre de la Corona", req:1, ph:"Ej.: El Despertar del Titán"},
+   {k:"que", t:"area", l:"Qué es", req:1, full:1, ph:"Ej.: Über-B0t junta tres piezas de chatarra cerca de la capital y se convierte en un titán gigante."},
+   {k:"medidor", t:"area", l:"Cómo se llena", full:1, ph:"Ej. (Falconia): el Pozo de Sangre junta sangre por cada enemigo muerto, cada sacrificio y cada ciudad. Al llegar a 150 empieza la cuenta atrás.", h:"Algo que conecte con tu mecánica única."},
+   {k:"edificio", t:"text", l:"Edificio o lugar", ph:"Ej.: el Pozo de Sangre, solo en la capital"},
+   {k:"heroe", t:"area", l:"Héroe que asciende y su forma de Corona", full:1, ph:"Ej.: Altz toma su forma verdadera, con alas de sangre, y su ataque quema a toda la fila", h:"Es una cuarta forma, más allá del nivel 7."},
+   {k:"momento", t:"area", l:"Cómo se ve el momento", full:1, ph:"Ej.: el cielo se pone rojo sobre la capital y suena un coro"},
+   {k:"frenar", t:"area", l:"Cómo lo pueden frenar los demás", req:1, full:1, ph:"Ej.: tomar la capital o matar al héroe antes de que termine la cuenta atrás", h:"Si nadie puede pararlo, no es divertido."},
+   {k:"fotos", t:"photos", l:"Fotos", full:1}
+ ]},
+ { id:"dioses", title:"Dioses", intro:"Los reinos rezan a sus dioses. Cada dios da una bendición que siempre está activa, un milagro que se paga con fe y una reliquia. Los dioses también hablan entre ellos y con los dioses de otros reinos.", rep:{min:1,max:4,label:"Dios", nameKey:"nombre", fields:[
+   {k:"nombre", t:"text", l:"Nombre", req:1, ph:"Ej.: Altriz"},
+   {k:"dominio", t:"text", l:"De qué es dios", req:1, ph:"Ej.: de la sangre y la guerra"},
+   {k:"apariencia", t:"area", l:"Apariencia", req:1, full:1, ph:"Ej.: una figura alta con armadura negra y un farol que nunca se apaga"},
+   {k:"bendicion", t:"text", l:"Bendición (siempre activa)", full:1, ph:"Ej.: +1 de armadura a todos tus ejércitos"},
+   {k:"milagro", t:"text", l:"Milagro (se paga con fe)", full:1, ph:"Ej.: un ejército gana +3 de armadura durante 3 turnos"},
+   {k:"reliquia", t:"text", l:"Reliquia", ph:"Ej.: la Linterna del Inquisidor"},
+   {k:"habla", t:"text", l:"Cómo habla", ph:"Ej.: frío, corto, nunca dice tu nombre"},
+   {k:"fotos", t:"photos", l:"Fotos del dios", full:1}
+ ]}},
+ { id:"arquitectura", title:"Edificios y arquitectura", intro:"Cómo se ven sus ciudades al crecer y los edificios que solo ellos pueden construir.", fields:[
+   {k:"estilo", t:"area", l:"Estilo de construcción", req:1, full:1, ph:"Ej.: casas de piedra blanca con tejados verde esmeralda, cúpulas doradas, faroles, muelles.", h:"Materiales, techos, formas, adornos."},
+   {k:"puesto", t:"area", l:"Puesto avanzado (1 casita)", ph:"Ej.: una torre de vigilancia con empalizada"},
+   {k:"aldea", t:"area", l:"Aldea", ph:"Ej.: cuatro casitas, un pozo, barriles de sal"},
+   {k:"pueblo", t:"area", l:"Pueblo", ph:"Ej.: murallas bajas, plaza con mercado, campanario"},
+   {k:"capitalv", t:"area", l:"Capital", req:1, ph:"Ej.: palacio con agujas verdes sobre una colina junto al puerto"},
+   {k:"murallas", t:"text", l:"Murallas y torres", ph:"Ej.: murallas blancas, torres con techo cónico verde"},
+   {k:"fotos", t:"photos", l:"Fotos de arquitectura", full:1, h:"Edificios reales, castillos, ciudades de juegos o películas."}
+ ], sub:{ key:"edificios", label:"Edificio único", title:"Edificios únicos", hint:"De 2 a 4 edificios que solo tu reino puede construir.", min:2, max:4, nameKey:"nombre", fields:[
+   {k:"nombre", t:"text", l:"Nombre", req:1, ph:"Ej.: Ciudadela Esmeralda"},
+   {k:"donde", t:"select", l:"Dónde se construye", opts:["Solo en la capital","En cualquier ciudad"]},
+   {k:"efecto", t:"area", l:"Qué hace", req:1, full:1, ph:"Ej.: cuenta como murallas de piedra y da +2 de influencia"},
+   {k:"aspecto", t:"area", l:"Cómo se ve", full:1, ph:"Ej.: una fortaleza blanca con torres de cristal verde"},
+   {k:"fotos", t:"photos", l:"Fotos", full:1}
+ ]}},
+ { id:"cultura", title:"Cultura", intro:"Lo que da vida al reino: creencias, costumbres, historia. De aquí salen los textos, los nombres y los eventos.", fields:[
+   {k:"valores", t:"chips", l:"Valores", full:1, opts:["Honor","Libertad","Orden","Familia","Riqueza","Conocimiento","Fe","Fuerza","Naturaleza","Tradición","Progreso","Diversión"], h:"Elige 3."},
+   {k:"creencias", t:"area", l:"Creencias", ph:"Ej.: El mar da y el mar quita. Ofrecen sal a las olas antes de cada viaje."},
+   {k:"costumbres", t:"area", l:"Costumbres y fiestas", ph:"Ej.: El Banquete Sin Fin: nadie se va hasta que sale el sol."},
+   {k:"comida", t:"text", l:"Comida típica", ph:"Ej.: pescado a la sal, pan negro, sidra"},
+   {k:"sociedad", t:"area", l:"Cómo se organizan", ph:"Ej.: Un rey que tiene que ganarse la corona; gremios de marineros; consejo de ancianos."},
+   {k:"nombres", t:"area", l:"Cómo suenan sus nombres", ph:"Ej.: nórdicos mezclados con castellano: Riserio, Iria, Tala, Konungur", h:"Sirve para inventar nombres de ciudades, unidades y personajes."},
+   {k:"historia", t:"area", l:"Historia y origen", full:1, ph:"Ej.: Un errante encontró una corona en la playa. Desde entonces, cada rey empieza como caminante.", h:"El mito fundacional, guerras pasadas, momentos clave."},
+   {k:"gritos", t:"area", l:"Gritos de guerra (3 o 4)", ph:"Ej.: «¡Por el camino!»", h:"Se escuchan cuando sus ejércitos entran en batalla."},
+   {k:"frases", t:"area", l:"Refranes (5)", ph:"Ej.: «Nadie corona a un rey.»", h:"Salen en las pantallas de carga y en la enciclopedia."},
+   {k:"fotos", t:"photos", l:"Fotos de cultura", full:1, h:"Fiestas, ropa, comida, rituales, lugares reales que te inspiren."}
+ ]},
+ { id:"diseno", title:"Diseño visual", intro:"Colores, emblema y estilo para que todo el reino se reconozca de un vistazo en el mapa y en la batalla.", fields:[
+   {k:"colores", t:"colors", l:"Colores del reino", full:1, req:1, opts:[["principal","Principal","#2fbf71"],["secundario","Secundario","#f5c243"],["acento","Acento","#f4f0e6"]], h:"El principal es el de las fronteras y los estandartes. Tiene que distinguirse de los otros seis reinos."},
+   {k:"emblema", t:"area", l:"Emblema", req:1, ph:"Ej.: una corona sobre una espada esmeralda cruzada con una ola", h:"Simple, que se lea pequeño, como el escudo de un equipo."},
+   {k:"estandarte", t:"text", l:"Estandarte o bandera", ph:"Ej.: tela verde con borde dorado y el emblema en blanco"},
+   {k:"materiales", t:"chips", l:"Materiales", full:1, opts:["Piedra blanca","Mármol","Madera","Hierro","Oro","Bronce","Cristal","Hueso","Tela","Cuero","Coral / conchas","Magia / luz","Chatarra / máquinas"]},
+   {k:"formas", t:"text", l:"Formas y símbolos", ph:"Ej.: olas, coronas, agujas, triángulos"},
+   {k:"ropa", t:"area", l:"Ropa y armaduras", full:1, ph:"Ej.: capas largas, tabardos, poca armadura pesada salvo la guardia real"},
+   {k:"efectos", t:"area", l:"Efectos en batalla", full:1, ph:"Ej.: disparos verdes, chispas de sal al matar, un brillo dorado al curar", h:"Los colores y efectos que se ven cuando pelean, curan o protegen."},
+   {k:"animal", t:"text", l:"Animal símbolo", ph:"Ej.: gaviota"},
+   {k:"no", t:"area", l:"Lo que NO quieres ver", ph:"Ej.: nada de calaveras, nada de negro"},
+   {k:"fotos", t:"photos", l:"Fotos de diseño", full:1, h:"Emblemas, paletas, armaduras, bocetos tuyos."}
+ ]},
+ { id:"sonido", title:"Música y sonido", intro:"Con esto escribimos las canciones del reino: la del mapa, la de batalla y la de diplomacia.", fields:[
+   {k:"instrumentos", t:"chips", l:"Instrumentos", full:1, opts:["Violín","Flauta / silbato","Gaita","Tambores de guerra","Taiko","Guitarra","Laúd","Arpa","Órgano","Clavecín","Metales (trompas)","Coro","Percusión tribal","Sintetizador","Charango / quena","Bandoneón"]},
+   {k:"animo", t:"chips", l:"Ambiente", full:1, opts:["Épico","Alegre","Misterioso","Solemne","Salvaje","Melancólico","Festivo","Oscuro","Tranquilo"]},
+   {k:"referencias", t:"area", l:"Canciones o bandas sonoras de referencia", full:1, ph:"Ej.: música celta marinera, la banda sonora de Cómo entrenar a tu dragón", h:"Solo nombres; no hace falta el audio."}
+ ]},
+ { id:"mundo", title:"Mundo y relaciones", intro:"Cómo encaja tu reino con los seis que ya existen: Falconia, Takapuna, Darkonos, Inkapunna, Elytria y Cendrath.", fields:[
+   {k:"aliados", t:"chips", l:"Aliados naturales", opts:KINGDOMS},
+   {k:"enemigos", t:"chips", l:"Enemigos naturales", opts:KINGDOMS, h:"La IA los trata distinto en la diplomacia."},
+   {k:"relaciones", t:"area", l:"Cómo se lleva con cada uno", full:1, ph:"Ej.: con Takapuna, viejos socios comerciales; con Darkonos, guerra eterna por las montañas"},
+   {k:"criaturas", t:"area", l:"Criaturas y monstruos de su tierra", ph:"Ej.: cangrejos gigantes, espíritus de la niebla", h:"Pueden salir como guaridas en el mapa."},
+   {k:"menor", t:"area", l:"Ciudad-estado amiga", ph:"Ej.: pescadores de las marismas que se unen si les ayudas", h:"Una ciudad pequeña que te da misiones y se puede ganar para tu reino."},
+   {k:"errante", t:"area", l:"Héroe errante", full:1, ph:"Ej.: una cazadora sin reino que se une a quien le pague", h:"Los errantes viajan por el mapa y cualquier reino los puede contratar."}
+ ]},
+ { id:"cierre", title:"Lo imprescindible", intro:"Para cerrar: qué no puede faltar y cualquier otra cosa.", fields:[
+   {k:"top3", t:"area", l:"Las 3 cosas que no pueden faltar", req:1, full:1, ph:"1. La corona de Riserio\n2. El verde esmeralda\n3. Que empiecen débiles y terminen muy fuertes"},
+   {k:"notas", t:"area", l:"Notas libres", full:1, ph:"Ideas, chistes internos, lo que quieras."},
+   {k:"fotos", t:"photos", l:"Cualquier otra foto", full:1}
+ ]}
+];
+
+/* ============================================================
+   State and storage (per-viewer draft only: IndexedDB, with a
+   localStorage fallback for the text).
+   ============================================================ */
+let state = {v:2, updated:null, s:{}};
+S.forEach(sec => {
+  state.s[sec.id] = sec.rep ? {items:Array.from({length:sec.rep.min},()=>({}))} : {};
+  if (sec.sub) state.s[sec.id][sec.sub.key] = Array.from({length:sec.sub.min},()=>({}));
+});
+
+const DBN = "forja-reinos-2", ST = "draft";
+function idb(){ return new Promise((res,rej)=>{ try{ const r=indexedDB.open(DBN,1); r.onupgradeneeded=()=>r.result.createObjectStore(ST); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);}catch(e){rej(e)} }); }
+async function saveDraft(){
+  state.updated = new Date().toISOString();
+  try{ const db=await idb(); await new Promise((res,rej)=>{ const tx=db.transaction(ST,"readwrite"); tx.objectStore(ST).put(JSON.stringify(state),"state"); tx.oncomplete=res; tx.onerror=()=>rej(tx.error); }); setStatus(true); return; }catch(e){}
+  try{ localStorage.setItem(DBN, JSON.stringify(stripPhotos(state))); setStatus(false,"Borrador guardado sin fotos. Descarga la ficha para no perderlas."); }catch(e){ setStatus(false,"No se pudo guardar el borrador aquí. Descarga la ficha antes de cerrar."); }
+}
+async function loadDraft(){
+  try{ const db=await idb(); const txt=await new Promise((res,rej)=>{ const q=db.transaction(ST).objectStore(ST).get("state"); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); }); if(txt) return JSON.parse(txt); }catch(e){}
+  try{ const t=localStorage.getItem(DBN); if(t) return JSON.parse(t); }catch(e){}
+  return null;
+}
+function stripPhotos(o){ return JSON.parse(JSON.stringify(o,(k,v)=> (k==="src"?undefined:v))); }
+let saveTimer=null;
+function queueSave(){ clearTimeout(saveTimer); setStatus(false,"Guardando…"); saveTimer=setTimeout(saveDraft,500); refreshProgress(); }
+
+/* ============================================================
+   Rendering
+   ============================================================ */
+const $ = (s,el=document)=>el.querySelector(s);
+const h = (tag,attrs={},...kids)=>{ const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(v==null||v===false) continue; if(k==="class") e.className=v; else if(k.startsWith("on")) e.addEventListener(k.slice(2),v); else e.setAttribute(k,v===true?"":v);} for(const c of kids.flat()){ if(c==null) continue; e.append(c.nodeType?c:document.createTextNode(c)); } return e; };
+let uid=0; const nid=p=>`${p}-${++uid}`;
+
+function fieldEl(def, obj, key){
+  const id = nid(key);
+  const wrap = h("div",{class:"field"+(def.full?" full":"")});
+  const labTag = (def.t==="chips"||def.t==="photos"||def.t==="stats"||def.t==="colors") ? "div" : "label";
+  const lab = h(labTag, labTag==="label"?{for:id}:{class:"lab"}, def.l, def.req?h("span",{class:"req",title:"Mínimo"},"★"):null);
+  wrap.append(lab);
+  const val = obj[def.k];
+  switch(def.t){
+    case "text": { const cb=onName; const i=h("input",{type:"text",id,placeholder:def.ph||""}); i.value=val||""; i.addEventListener("input",()=>{obj[def.k]=i.value; queueSave(); cb&&cb();}); wrap.append(i); break; }
+    case "area": { const i=h("textarea",{id,placeholder:def.ph||"",rows:3}); i.value=val||""; i.addEventListener("input",()=>{obj[def.k]=i.value; queueSave();}); wrap.append(i); break; }
+    case "select": { const s=h("select",{id}, h("option",{value:""},"Elige…"), def.opts.map(o=>h("option",{value:o},o))); s.value=val||""; s.addEventListener("change",()=>{obj[def.k]=s.value; queueSave();}); wrap.append(s); break; }
+    case "chips": { const set=new Set(val||[]); const box=h("div",{class:"chips",role:"group","aria-label":def.l}); def.opts.forEach(o=>{ const b=h("button",{type:"button",class:"chip","aria-pressed":set.has(o)?"true":"false"},h("span",{},o)); b.addEventListener("click",()=>{ set.has(o)?set.delete(o):set.add(o); b.setAttribute("aria-pressed",set.has(o)); obj[def.k]=[...set]; queueSave(); }); box.append(b); }); wrap.append(box); break; }
+    case "colors": { const cur=obj[def.k]||(obj[def.k]={}); const box=h("div",{class:"colors"}); def.opts.forEach(([ck,cl,dv])=>{ if(!cur[ck]) cur[ck]=dv; const cid=nid("c"); const i=h("input",{type:"color",id:cid,value:cur[ck]}); const hex=h("b",{},cur[ck].toUpperCase()); i.addEventListener("input",()=>{cur[ck]=i.value; hex.textContent=i.value.toUpperCase(); queueSave();}); box.append(h("label",{class:"color",for:cid},i,h("span",{class:"cl"},cl,hex))); }); wrap.append(box); break; }
+    case "stats": { wrap.append(statsEl(def,obj)); break; }
+    case "photos": { wrap.append(photosEl(obj,def.k)); break; }
+  }
+  if(def.h) wrap.append(h("div",{class:"hint"},def.h));
+  return wrap;
+}
+let onName=null;
+
+function statsEl(def,obj){
+  const cur = obj[def.k] || (obj[def.k] = Object.fromEntries(STATS.map(([k])=>[k,3])));
+  const box=h("div",{});
+  const bud=h("div",{class:"budget"});
+  const grid=h("div",{class:"statgrid"});
+  const upd=()=>{ const sum=STATS.reduce((a,[k])=>a+(cur[k]||0),0); bud.textContent=`Puntos usados: ${sum} de ${def.budget}`+(sum>def.budget?" · te pasaste, baja algo":""); bud.classList.toggle("over",sum>def.budget); };
+  STATS.forEach(([k,l])=>{
+    const dots=h("div",{class:"dots",role:"radiogroup","aria-label":l});
+    const v=h("span",{class:"v"});
+    const paint=()=>{ [...dots.querySelectorAll("button")].forEach((b,i)=>{ b.classList.toggle("on",i<cur[k]); b.setAttribute("aria-checked",i+1===cur[k]); }); v.textContent=STAT_WORDS[cur[k]]; };
+    for(let i=1;i<=5;i++){ const b=h("button",{type:"button",role:"radio","aria-label":`${l}: ${i}`}); b.addEventListener("click",()=>{cur[k]=i; paint(); upd(); queueSave();}); dots.append(b); }
+    dots.append(v); paint();
+    grid.append(h("div",{class:"statrow"},h("span",{class:"sl"},l),dots));
+  });
+  upd(); box.append(grid,bud); return box;
+}
+
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    const max=1600, sc=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement("canvas"); c.width=Math.round(img.naturalWidth*sc); c.height=Math.round(img.naturalHeight*sc);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    const png = /png|webp|gif/.test(file.type);
+    let out = c.toDataURL("image/webp",0.86);
+    if(!out.startsWith("data:image/webp")) out = png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg",0.84);
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+function photosEl(obj,key){
+  const list = obj[key] || (obj[key]=[]);
+  const fid=nid("f");
+  const input=h("input",{type:"file",id:fid,accept:"image/*",multiple:true,hidden:true});
+  const thumbs=h("div",{class:"thumbs"});
+  const drop=h("div",{class:"drop"},
+    h("div",{class:"row"},h("span",{class:"ico","aria-hidden":"true"}),
+      h("div",{class:"txt"},h("b",{},"Añadir fotos"),"Arrastra aquí o elige desde tu móvil u ordenador. Se reducen solas para que la ficha no pese demasiado."),
+      h("label",{class:"btn white small",for:fid,tabindex:"0"},"Elegir fotos")),
+    input, thumbs);
+  const render=()=>{ thumbs.replaceChildren(...list.map((p,i)=>{
+      const cap=h("input",{type:"text",placeholder:"Nota: ¿qué muestra?","aria-label":"Nota de la foto"}); cap.value=p.cap||"";
+      cap.addEventListener("input",()=>{p.cap=cap.value; queueSave();});
+      const x=h("button",{type:"button",class:"x","aria-label":"Quitar foto"},"×");
+      x.addEventListener("click",()=>{ list.splice(i,1); render(); queueSave(); });
+      return h("div",{class:"thumb"}, p.src?h("img",{src:p.src,alt:p.cap||"Foto de referencia"}):h("img",{alt:"Foto no guardada en este navegador"}), x, cap);
+    })); };
+  const add=async files=>{
+    const imgs=[...files].filter(f=>f.type.startsWith("image/"));
+    if(!imgs.length){ toast("Solo se pueden añadir imágenes.",true); return; }
+    for(const f of imgs){ try{ list.push({src:await shrink(f),cap:"",name:f.name}); }catch(e){ toast(`No se pudo leer ${f.name}. Prueba con JPG o PNG.`,true); } }
+    render(); queueSave();
+  };
+  input.addEventListener("change",()=>{ add(input.files); input.value=""; });
+  drop.addEventListener("dragover",e=>{e.preventDefault(); drop.classList.add("over");});
+  drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+  drop.addEventListener("drop",e=>{e.preventDefault(); drop.classList.remove("over"); add(e.dataTransfer.files);});
+  drop.addEventListener("paste",e=>{ if(e.clipboardData?.files?.length){ e.preventDefault(); add(e.clipboardData.files);} });
+  render(); return drop;
+}
+
+function repEl(cfg,arr,sectionId){
+  const box=h("div",{class:"rep full"});
+  const draw=()=>{
+    box.replaceChildren();
+    arr.forEach((item,idx)=>{
+      const nm=h("span",{class:"nm"});
+      const setNm=()=>{ nm.textContent=item[cfg.nameKey]||`${cfg.label} sin nombre`; };
+      const body=h("div",{class:"card-b"});
+      cfg.fields.forEach(f=>{ onName = f.k===cfg.nameKey ? setNm : null; body.append(fieldEl(f,item,f.k)); onName=null; });
+      const head=h("div",{class:"card-h"},h("span",{class:"tag"},`${cfg.label.toUpperCase()} ${idx+1}`),nm);
+      if(arr.length>cfg.min){
+        const rm=h("button",{type:"button",class:"btn danger small"},"Quitar");
+        rm.addEventListener("click",()=>{
+          if(head.nextSibling?.classList?.contains("confirm")) return;
+          const c=h("div",{class:"confirm"},h("span",{},`¿Quitar ${item[cfg.nameKey]||"esta ficha"}? Se borra con sus fotos.`),
+            h("button",{type:"button",class:"btn danger small",onclick:()=>{arr.splice(idx,1); draw(); queueSave();}},"Sí, quitar"),
+            h("button",{type:"button",class:"btn ghost small",onclick:()=>c.remove()},"Cancelar"));
+          head.after(c);
+        });
+        head.append(rm);
+      }
+      setNm();
+      box.append(h("div",{class:"card"},head,body));
+    });
+    if(arr.length<cfg.max){
+      const add=h("button",{type:"button",class:"btn ghost"},`+ Añadir ${cfg.label.toLowerCase()} (${arr.length} de ${cfg.max})`);
+      add.addEventListener("click",()=>{ arr.push({}); draw(); queueSave(); box.lastElementChild.previousElementSibling?.scrollIntoView({behavior:"smooth",block:"start"}); });
+      box.append(h("div",{},add));
+    }
+    refreshProgress();
+  };
+  draw(); return box;
+}
+
+function renderAll(){
+  const form=$("#form"), toc=$("#toc");
+  form.replaceChildren(); toc.replaceChildren(); $("#segs").replaceChildren();
+  S.forEach((sec,i)=>{
+    const data=state.s[sec.id];
+    const n=String(i+1).padStart(2,"0");
+    const body=h("div",{class:"sec-body"});
+    if(sec.rep) body.append(repEl(sec.rep,data.items,sec.id));
+    else sec.fields.forEach(f=>body.append(fieldEl(f,data,f.k)));
+    if(sec.sub){ body.append(h("div",{class:"field full"},h("div",{class:"lab"},sec.sub.title,h("span",{class:"req"},"★")),h("div",{class:"hint"},sec.sub.hint))); body.append(repEl(sec.sub,data[sec.sub.key],sec.id)); }
+    form.append(h("section",{class:"sec",id:sec.id},
+      h("div",{class:"sec-head"},h("div",{class:"num"},`SECCIÓN ${n}`),h("h2",{},sec.title),h("p",{},sec.intro)), body));
+    toc.append(h("a",{href:`#${sec.id}`,"data-sec":sec.id},h("span",{class:"n"},n),sec.title,h("span",{class:"st"},"0/0")));
+    $("#segs").append(h("span",{"data-seg":sec.id}));
+  });
+  refreshProgress(); spy();
+}
+
+/* ============================================================
+   Progress: required fields only.
+   ============================================================ */
+const filled=(def,v)=>{
+  if(def.t==="photos"||def.t==="chips") return Array.isArray(v)&&v.length>0;
+  if(def.t==="colors"||def.t==="stats") return v&&Object.keys(v).length>0;
+  return typeof v==="string"&&v.trim().length>0;
+};
+function secCount(sec){
+  const d=state.s[sec.id]; let need=0, have=0;
+  const count=(fields,obj)=>fields.forEach(f=>{ if(f.req){ need++; if(filled(f,obj[f.k])) have++; } });
+  if(sec.rep) d.items.forEach(it=>count(sec.rep.fields,it)); else count(sec.fields,d);
+  if(sec.sub) d[sec.sub.key].forEach(it=>count(sec.sub.fields,it));
+  return [have,need];
+}
+function refreshProgress(){
+  let H=0,N=0;
+  S.forEach(sec=>{
+    const [a,b]=secCount(sec); H+=a; N+=b;
+    const st=document.querySelector(`nav.toc a[data-sec="${sec.id}"] .st`);
+    if(st){ st.textContent=`${a}/${b}`; st.className="st"+(a===b?" done":a>0?" part":""); }
+    const seg=document.querySelector(`[data-seg="${sec.id}"]`); if(seg) seg.classList.toggle("done",a===b);
+  });
+  const p=N?Math.round(H/N*100):0;
+  $("#pct").textContent=p+"%"; $("#barfill").style.width=p+"%";
+}
+
+function spy(){
+  const links=[...document.querySelectorAll("nav.toc a")];
+  if(!("IntersectionObserver" in window)) return;
+  const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ links.forEach(l=>l.classList.toggle("on",l.dataset.sec===e.target.id)); const on=links.find(l=>l.dataset.sec===e.target.id); on?.scrollIntoView?.({block:"nearest",inline:"nearest"}); } }); },{rootMargin:"-30% 0px -60% 0px"});
+  S.forEach(s=>{ const el=document.getElementById(s.id); el&&io.observe(el); });
+}
+
+/* ============================================================
+   Export: a self-contained, readable .html sheet with the data
+   embedded, plus a raw .json.
+   ============================================================ */
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function valHTML(def,v){
+  if(!filled(def,v)) return "";
+  switch(def.t){
+    case "chips": return v.map(x=>`<span class="c">${esc(x)}</span>`).join(" ");
+    case "colors": return def.opts.map(([k,l])=>`<span class="sw"><i style="background:${esc(v[k])}"></i>${esc(l)} ${esc((v[k]||"").toUpperCase())}</span>`).join(" ");
+    case "stats": return STATS.map(([k,l])=>`<span class="c">${l}: ${v[k]}/5</span>`).join(" ");
+    case "photos": return `<div class="ph">${v.filter(p=>p.src).map(p=>`<figure><img src="${p.src}" alt="${esc(p.cap)}"><figcaption>${esc(p.cap)}</figcaption></figure>`).join("")}</div>`;
+    default: return esc(v).replace(/\n/g,"<br>");
+  }
+}
+function fieldsHTML(fields,obj){ return fields.map(f=>{ const x=valHTML(f,obj[f.k]); return x?`<div class="f"><h4>${esc(f.l)}</h4><div>${x}</div></div>`:""; }).join(""); }
+function buildSheet(st=state){
+  const idn=st.s.identidad, reino=idn.nombre||"Reino sin nombre";
+  const col=(st.s.diseno.colores||{}).principal||"#f5c243";
+  let body="";
+  S.forEach((sec,i)=>{
+    const d=st.s[sec.id]; let inner="";
+    if(sec.rep) inner=d.items.map((it,j)=>`<div class="card"><h3>${esc(sec.rep.label)} ${j+1}: ${esc(it[sec.rep.nameKey]||"sin nombre")}</h3>${fieldsHTML(sec.rep.fields,it)}</div>`).join("");
+    else inner=fieldsHTML(sec.fields,d);
+    if(sec.sub) inner+=d[sec.sub.key].map((it,j)=>`<div class="card"><h3>${esc(sec.sub.label)} ${j+1}: ${esc(it[sec.sub.nameKey]||"sin nombre")}</h3>${fieldsHTML(sec.sub.fields,it)}</div>`).join("");
+    body+=`<section><h2><span>${String(i+1).padStart(2,"0")}</span> ${esc(sec.title)}</h2>${inner||"<p class='e'>Sin completar.</p>"}</section>`;
+  });
+  const data=JSON.stringify(st).replace(/</g,"\\u003c");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(reino)} · Ficha de reino</title>
+<style>body{margin:0;background:#07060b;color:#f4f0e6;font:16px/1.5 "Barlow","Segoe UI",sans-serif;padding:24px 16px}main{max-width:980px;margin:0 auto}
+header{border-left:6px solid ${esc(col)};padding:8px 20px;margin-bottom:28px;background:#14122b}header small{color:#f5c243;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+h1{font:900 clamp(40px,8vw,72px)/1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;margin:6px 0}header p{color:#c9c6e3;margin:4px 0}
+section{margin:0 0 30px}h2{font:900 30px/1.1 "Big Shoulders Display",Impact,sans-serif;text-transform:uppercase;border-bottom:2px solid #4a4679;padding-bottom:6px}h2 span{color:#f5c243}
+h3{font:700 italic 20px "Barlow Condensed",sans-serif;text-transform:uppercase;color:#f5c243;margin:0 0 10px}.card{background:#14122b;padding:16px;margin:12px 0;border:1px solid #4a4679}
+.f{margin:0 0 14px}h4{margin:0 0 2px;font:700 italic 14px "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#8e8bc2}
+.c{display:inline-block;background:#262250;padding:2px 10px;margin:2px 4px 2px 0;font-size:14px}.sw{display:inline-flex;align-items:center;gap:6px;margin-right:14px}.sw i{width:22px;height:22px;display:inline-block;border:1px solid #fff4}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}figure{margin:0;background:#1b1838}figure img{width:100%;display:block}figcaption{font-size:13px;padding:6px 8px;color:#c9c6e3}.e{color:#6f6b97}</style></head>
+<body><main><header><small>Tiny Gods · Ficha de reino</small><h1>${esc(reino)}</h1><p>${esc(idn.lema||"")}</p><p>Creado por ${esc(idn.creador||"—")} · ${new Date().toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"})}</p></header>${body}</main>
+<script type="application/json" id="forja-data">${data}<\/script></body></html>`;
+}
+function fileBase(st=state){ const n=(st.s.identidad.nombre||"reino").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"").toLowerCase()||"reino"; return `ficha_${n}`; }
+
+let downloads=null;
+const INSIDE_CLAUDE = (()=>{ try{ return window.self!==window.top || !!window.claude; }catch(e){ return true; } })();
+function plainDownload(filename,blob){
+  const url=URL.createObjectURL(blob);
+  const a=h("a",{href:url,download:filename}); document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function save(filename,data,okMsg="Ficha descargada. Envíasela a Felipe."){
+  if(downloads){
+    try{ await downloads.save({filename,data}); toast(okMsg); return; }
+    catch(e){ const c=e&&e.code; if(c==="declined"){ toast("Descarga cancelada."); return; } if(c==="rate_limited"){ toast("Ya hay una descarga pendiente. Termínala primero.",true); return; } }
+  }
+  if(!INSIDE_CLAUDE){ plainDownload(filename,data); toast(okMsg); return; }
+  /* Some views still let a plain link download; try it, and keep the way out visible in case it was blocked. */
+  try{ plainDownload(filename,data); }catch(e){}
+  showFallback();
+}
+function showFallback(){
+  const old=$("#fallback"); if(old){ old.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  const copy=async(txt,btn)=>{ try{ await navigator.clipboard.writeText(txt); btn.textContent="¡Copiado!"; toast("Copiado. Pégalo en WhatsApp para Felipe."); }catch(e){ ta.hidden=false; ta.value=txt; ta.select(); toast("Selecciona el texto y cópialo a mano.",true); } };
+  const ta=h("textarea",{id:"fallbackText",rows:6,hidden:true,"aria-label":"Texto de la ficha"});
+  const b1=h("button",{type:"button",class:"btn primary"},"Copiar ficha (texto)");
+  b1.addEventListener("click",()=>copy(JSON.stringify(stripPhotos(state)),b1));
+  const box=h("div",{class:"confirm",id:"fallback",style:"border-color:var(--yellow);background:rgba(245,194,67,.08);flex-direction:column;align-items:stretch;margin-bottom:24px"},
+    h("strong",{style:"font-family:var(--cond);font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:18px"},"¿No se puede enviar ni descargar aquí?"),
+    h("span",{},"Algunas vistas bloquean el envío y las descargas, por ejemplo si abriste la página desde WhatsApp o sin iniciar sesión en Claude. Tu borrador sigue guardado. Tienes dos opciones:"),
+    h("span",{},"1. Abre este mismo enlace en Chrome o Safari (menú ⋮ → «Abrir en el navegador»), inicia sesión en Claude y vuelve a pulsar «Descargar ficha»."),
+    h("span",{},"2. O copia la ficha como texto y pégasela a Felipe por WhatsApp. Las fotos no van en el texto: mándaselas aparte en el mismo chat, con la nota de cada una."),
+    h("div",{style:"display:flex;gap:10px;flex-wrap:wrap"},b1), ta);
+  $("#form").prepend(box); box.scrollIntoView({behavior:"smooth",block:"center"});
+}
+$("#dlHtml").addEventListener("click",()=>save(fileBase()+".html",new Blob([buildSheet()],{type:"text/html"})));
+$("#dlJson").addEventListener("click",()=>save(fileBase()+".json",new Blob([JSON.stringify(state,null,2)],{type:"application/json"})));
+
+/* Import a previously downloaded sheet or json */
+$("#importLbl").addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); $("#importFile").click(); }});
+$("#importFile").addEventListener("change",async e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  try{
+    let t=await f.text();
+    if(!/^\s*\{/.test(t)){ const m=t.match(/<script type="application\/json" id="forja-data">([\s\S]*?)<\/script>/); if(!m) throw 0; t=m[1]; }
+    const d=JSON.parse(t); if(!d||!d.s) throw 0;
+    S.forEach(sec=>{ if(!d.s[sec.id]) d.s[sec.id]=state.s[sec.id]; });
+    state=d; renderAll(); await saveDraft(); toast("Ficha abierta. Puedes seguir editando.");
+  }catch(err){ toast("Ese archivo no es una ficha de Forja de Reinos.",true); }
+});
+
+/* ============================================================
+   Send to Felipe: each person's sheet lives in the artifact's
+   database at fichas/<their id>. Photos are split into chunks
+   under it so no document passes the 256 KiB cap; a photo's id
+   is a hash of its contents, so sending again skips unchanged ones.
+   ============================================================ */
+let db=null, me=null;
+/* Why this view can't send, shown on click; null once sending is possible. The button always shows so nobody wonders where it went. */
+const LOADING="Un momento, la página aún está cargando.";
+let sendBlock=LOADING;
+const NO_CLAUDE="Para enviar, abre este enlace en Chrome o Safari (no dentro de WhatsApp) con tu cuenta de Claude iniciada. Mientras, puedes usar «Descargar ficha».";
+const NO_WRITE="Tu acceso a esta página solo permite verla. Pide a Felipe que te invite por email como Editor, o usa «Descargar ficha» y mándasela por WhatsApp.";
+const CHUNK=180000;
+function hashPid(s){ let a=0x811c9dc5, b=0; for(let i=0;i<s.length;i++){ a=Math.imul(a^s.charCodeAt(i),16777619); b=(b*31+s.charCodeAt(i))|0; } return "p"+(a>>>0).toString(36)+(b>>>0).toString(36)+s.length.toString(36); }
+function eachPhoto(o,fn){ if(Array.isArray(o)) o.forEach(x=>eachPhoto(x,fn)); else if(o&&typeof o==="object"){ if("cap" in o&&("src" in o||"pid" in o)) fn(o); else Object.values(o).forEach(x=>eachPhoto(x,fn)); } }
+const sendErr=e=>{ const c=e&&e.code;
+  if(c==="invalid_argument") return NO_WRITE;
+  if(c==="quota_exceeded") return "El buzón de Felipe está lleno. Descarga la ficha y mándasela por WhatsApp.";
+  return "No se pudo enviar. Prueba otra vez en un momento, o descarga la ficha."; };
+
+async function send(){
+  const btn=$("#send"); if(btn.disabled) return;
+  if(sendBlock||!db||!me){ const why=sendBlock||NO_CLAUDE; setStatus(false,why); toast(why,true); if(why!==LOADING) showFallback(); return; }
+  btn.disabled=true;
+  const copy=JSON.parse(JSON.stringify(state));
+  const photos=[]; eachPhoto(copy,p=>{ if(typeof p.src==="string"&&p.src.startsWith("data:")) photos.push(p); else delete p.src; });
+  const mine=db.doc(`fichas/${me}`), fotosCol=mine.collection("fotos");
+  try{
+    const prev=await mine.get();
+    const old=(prev.exists&&prev.data().fotos)||{};
+    const fotos={};
+    for(const [i,p] of photos.entries()){
+      const pid=hashPid(p.src), parts=Math.ceil(p.src.length/CHUNK);
+      if(!fotos[pid]&&old[pid]!==parts){
+        setStatus(false,`Enviando foto ${i+1} de ${photos.length}…`);
+        for(let n=0;n<parts;n++) await fotosCol.doc(`${pid}_${n}`).set({pid,n,data:p.src.slice(n*CHUNK,(n+1)*CHUNK)});
+      }
+      fotos[pid]=parts; p.pid=pid; delete p.src;
+    }
+    setStatus(false,"Enviando la ficha…");
+    const idn=copy.s.identidad||{};
+    await mine.set({state:copy, fotos, reino:idn.nombre||"", creador:idn.creador||"", enviada:new Date().toISOString()});
+    for(const [pid,parts] of Object.entries(old)) if(!fotos[pid]) for(let n=0;n<parts;n++){ try{ await fotosCol.doc(`${pid}_${n}`).delete(); }catch(e){} }
+    btn.textContent="Volver a enviar";
+    setStatus(true,`Enviada a Felipe · ${new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}. Si cambias algo, vuelve a enviarla.`);
+    toast("¡Enviada! Felipe ya tiene tu ficha.");
+  }catch(e){ setStatus(false,sendErr(e)); toast(sendErr(e),true); }
+  finally{ btn.disabled=false; }
+}
+$("#send").addEventListener("click",send);
+
+/* Felipe's inbox: rebuild a sent sheet with its photos and offer it as a download. */
+async function loadSent(id){
+  const doc=await db.doc(`fichas/${id}`).get(); if(!doc.exists) throw 0;
+  const d=JSON.parse(JSON.stringify(doc.data())), col=db.collection(`fichas/${id}/fotos`), src={};
+  for(const [pid,parts] of Object.entries(d.fotos||{})){
+    let s=""; for(let n=0;n<parts;n++){ const c=await col.doc(`${pid}_${n}`).get(); s+=c.exists?c.data().data:""; }
+    src[pid]=s;
+  }
+  eachPhoto(d.state,p=>{ if(p.pid&&src[p.pid]) p.src=src[p.pid]; delete p.pid; });
+  return d.state;
+}
+function openInbox(){
+  $("#inbox").hidden=false;
+  const list=$("#inboxList");
+  db.collection("fichas").orderBy("enviada","desc").onSnapshot(snap=>{
+    if(snap.empty){ list.replaceChildren(h("p",{class:"hint"},"Todavía no ha llegado ninguna ficha.")); return; }
+    list.replaceChildren(...snap.docs.map(doc=>{
+      const d=doc.data(), n=Object.keys(d.fotos||{}).length;
+      const when=d.enviada?new Date(d.enviada).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+      const b=h("button",{type:"button",class:"btn primary small"},"Descargar ficha");
+      b.addEventListener("click",async()=>{
+        b.disabled=true; const t=b.textContent; b.textContent="Preparando…";
+        try{ const st=await loadSent(doc.id); await save(fileBase(st)+".html",new Blob([buildSheet(st)],{type:"text/html"}),"Ficha descargada."); }
+        catch(e){ toast("No se pudo abrir esa ficha.",true); }
+        finally{ b.disabled=false; b.textContent=t; }
+      });
+      return h("div",{class:"inrow"},h("div",{class:"who"},h("b",{},d.reino||"Reino sin nombre"),h("span",{},`${d.creador||"Sin nombre"} · ${when} · ${n} foto${n===1?"":"s"}`)),b);
+    }));
+  },()=>list.replaceChildren(h("p",{class:"hint"},"No se pudieron cargar las fichas. Recarga la página.")));
+}
+
+/* ============================================================
+   Small UI helpers and boot
+   ============================================================ */
+let tt=null;
+function toast(msg,err){ const t=$("#toast"); t.textContent=msg; t.classList.toggle("err",!!err); t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),3200); }
+function setStatus(ok,msg){ const s=$("#status"); s.classList.toggle("warn",!ok); s.querySelector("span").textContent= msg ? msg : ok?`Borrador guardado en este navegador · ${new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"})}`:msg; }
+
+/* Off Claude (a normal website or the file itself) there is no inbox to send to, but downloads just work. */
+if(!INSIDE_CLAUDE){
+  $("#send").hidden=true; $("#dlHtml").classList.add("primary");
+  $("#step3").textContent='Al terminar pulsa "Descargar ficha": se guarda un archivo .html con todo y tus fotos. Mándaselo a Felipe por WhatsApp.';
+}
+
+(async()=>{
+  const d=await loadDraft();
+  if(d&&d.s){ S.forEach(sec=>{ if(d.s[sec.id]) state.s[sec.id]=d.s[sec.id]; }); state.updated=d.updated; }
+  renderAll();
+  if(d) setStatus(true);
+  try{ downloads = await window.claude?.use?.("downloads") ?? null; }catch(e){ downloads=null; }
+  if(!downloads){ $("#dlHtml").title=$("#dlJson").title="Disponible al abrir la página en claude.ai"; }
+  try{
+    const [d2,u]=await Promise.all([window.claude?.use?.("db"),window.claude?.use?.("user")]);
+    db=d2??null; me=u?await u.id():null;
+    if(db&&me){
+      sendBlock = (await u.can("data.write"))===false ? NO_WRITE : null;
+      if(await u.isOwner()) openInbox();
+      try{ if((await db.doc(`fichas/${me}`).get()).exists) $("#send").textContent="Volver a enviar"; }catch(e){}
+    } else sendBlock=NO_CLAUDE;
+  }catch(e){ db=null; sendBlock=NO_CLAUDE; }
+})();
+})();
+</script>
+</body></html>
